@@ -14,7 +14,7 @@ var active *tunnel
 func Java_io_github_emydpi_TunnelService_startEngine(env *C.JNIEnv, cls C.jclass, fd, mask, strategy C.jint) C.jboolean {
 	mu.Lock()
 	defer mu.Unlock()
-	if active != nil || mask < 1 || mask > 3 || strategy < 0 || int(strategy) > len(methods) {
+	if active != nil || mask < 1 || mask > (discord|roblox|customApps) || strategy < 0 || int(strategy) > len(methods) {
 		return 0
 	}
 	method := "auto"

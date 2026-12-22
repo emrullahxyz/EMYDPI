@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -20,18 +21,22 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import io.github.emydpi.TunnelService.State;
 
 public final class MainActivity extends Activity {
     private static final int VPN = 7;
     private static final int MINT = 0xff60e3c3, WHITE = 0xfff2f6fa, GREY = 0xffa0b1c3;
-    private static final String[] APPS = {"Discord", "Roblox"};
     private static final String[] METHODS = {
         "Otomatik", "tlsrecmid", "splitsni", "tlsrec", "split2", "tlsrec2", "multi"
     };
-    private final Switch[] toggles = new Switch[2];
-    private final ImageView[] icons = new ImageView[2];
+    private final Set<String> selected = new LinkedHashSet<>();
+    private LinearLayout cards;
+    private Button edit;
     private SharedPreferences prefs;
     private TextView status, detail;
     private Spinner methods;
@@ -61,7 +66,7 @@ public final class MainActivity extends Activity {
         TextView name = label("EMYDPI", 21, WHITE, true);
         name.setPadding(dp(10), 0, 0, 0);
         brand.addView(name, flexible());
-        brand.addView(label("ANDROID   /   0.1", 11, GREY, true));
+        brand.addView(label("ANDROID   /   0.2", 11, GREY, true));
         page.addView(brand);
         status = label("", 30, WHITE, true);
         add(page, status, 32);
@@ -73,27 +78,18 @@ public final class MainActivity extends Activity {
         action.setTypeface(Typeface.DEFAULT_BOLD);
         action.setOnClickListener(v -> toggle());
         add(page, action, 20);
-        add(page, label("UYGULAMALAR", 12, MINT, true), 30);
-        for (int i = 0; i < APPS.length; i++) {
-            final int index = i;
-            LinearLayout item = row();
-            item.setPadding(dp(16), dp(12), dp(16), dp(12));
-            item.setBackground(panel(0xff17212c));
-            icons[i] = new ImageView(this);
-            item.addView(icons[i], dp(32), dp(32));
-            Switch button = new Switch(this);
-            toggles[i] = button;
-            button.setTextColor(WHITE);
-            button.setTextSize(16);
-            button.setMinHeight(dp(40));
-            button.setPadding(dp(14), 0, 0, 0);
-            button.setOnClickListener(view -> {
-                prefs.edit().putBoolean(APPS[index], button.isChecked()).apply();
-                refresh();
-            });
-            item.addView(button, flexible());
-            add(page, item, 10);
-        }
+        LinearLayout heading = row();
+        heading.addView(label("UYGULAMALAR", 12, MINT, true), flexible());
+        edit = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        edit.setText("Uygulama seç");
+        edit.setTextColor(MINT);
+        edit.setAllCaps(false);
+        edit.setOnClickListener(v -> new AppPicker(this, selected).show(this::saveSelection));
+        heading.addView(edit);
+        add(page, heading, 18);
+        cards = new LinearLayout(this);
+        cards.setOrientation(LinearLayout.VERTICAL);
+        add(page, cards, 0);
         add(page, label("BAĞLANTI YÖNTEMİ", 12, MINT, true), 24);
         methods = new Spinner(this);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
@@ -115,6 +111,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         TunnelService.listener = this::refresh;
+        loadSelection();
         refresh();
     }
 
@@ -124,45 +121,107 @@ public final class MainActivity extends Activity {
         super.onPause();
     }
 
-    private int mask() {
-        int result = 0;
-        for (int i = 0; i < APPS.length; i++) {
-            if (toggles[i].isChecked() && icons[i].getDrawable() != null) result |= 1 << i;
+    private void loadSelection() {
+        selected.clear();
+        Set<String> stored = prefs.getStringSet("packages", null);
+        if (stored == null) {
+            // Migrate 0.1.0 switches once. Never re-enable a removed app.
+            if (prefs.getBoolean("Discord", true)) selected.add(TunnelService.DISCORD);
+            if (prefs.getBoolean("Roblox", true)) selected.add(TunnelService.ROBLOX);
+        } else {
+            selected.addAll(stored);
         }
-        return result;
+        selected.removeIf(name -> {
+            try {
+                ApplicationInfo info = getPackageManager().getApplicationInfo(name, 0);
+                return !info.enabled || info.uid == getApplicationInfo().uid;
+            } catch (PackageManager.NameNotFoundException e) {
+                return true;
+            }
+        });
+        if (!selected.equals(stored)) prefs.edit().putStringSet("packages", selected).apply();
+    }
+
+    void saveSelection(Set<String> packages) {
+        if (TunnelService.state != State.IDLE) return;
+        prefs.edit().putStringSet("packages", packages).apply();
+        TunnelService.error = null;
+        loadSelection();
+        refresh();
+    }
+
+    private void renderApps(boolean idle) {
+        cards.removeAllViews();
+        if (selected.isEmpty()) {
+            add(cards, label("Henüz uygulama seçmedin.", 15, GREY, false), 8);
+            return;
+        }
+        PackageManager pm = getPackageManager();
+        boolean custom = false;
+        for (String name : selected) {
+            custom |= TunnelService.scope(name) == 4;
+            LinearLayout item = row();
+            item.setPadding(dp(14), dp(8), dp(8), dp(8));
+            item.setBackground(panel(0xff17212c));
+            ImageView icon = new ImageView(this);
+            String title = name;
+            try {
+                ApplicationInfo info = pm.getApplicationInfo(name, 0);
+                title = info.loadLabel(pm).toString();
+                icon.setImageDrawable(info.loadIcon(pm));
+            } catch (PackageManager.NameNotFoundException ignored) { }
+            item.addView(icon, dp(32), dp(32));
+            TextView text = label(title, 16, WHITE, false);
+            text.setPadding(dp(12), 0, dp(4), 0);
+            item.addView(text, flexible());
+            Button remove = new Button(this, null, android.R.attr.borderlessButtonStyle);
+            remove.setText("Çıkar");
+            remove.setAllCaps(false);
+            remove.setTextColor(0xffffacb9);
+            remove.setContentDescription(title + " uygulamasını listeden çıkar");
+            remove.setEnabled(idle);
+            remove.setAlpha(idle ? 1f : 0.4f);
+            remove.setOnClickListener(v -> {
+                Set<String> remaining = new LinkedHashSet<>(selected);
+                remaining.remove(name);
+                saveSelection(remaining);
+            });
+            item.addView(remove);
+            add(cards, item, 8);
+        }
+        if (custom) {
+            add(cards, label("Ek uygulama seçildiği için bağlantı yöntemi seçili uygulamalardaki "
+                    + "tüm görünür TLS alan adlarına uygulanır.", 13, GREY, false), 12);
+        }
     }
 
     private void refresh() {
-        boolean active = TunnelService.running, busy = TunnelService.pending;
-        for (int i = 0; i < APPS.length; i++) {
-            try {
-                icons[i].setImageDrawable(getPackageManager().getApplicationIcon(TunnelService.PACKAGES[i]));
-            } catch (PackageManager.NameNotFoundException e) {
-                icons[i].setImageDrawable(null);
-            }
-            boolean installed = icons[i].getDrawable() != null;
-            icons[i].setVisibility(installed ? View.VISIBLE : View.GONE);
-            toggles[i].setText(APPS[i] + (installed ? "" : "  ·  Yüklü değil"));
-            toggles[i].setEnabled(installed && !active && !busy);
-            toggles[i].setChecked(installed && prefs.getBoolean(APPS[i], true));
-        }
-        methods.setEnabled(!active && !busy);
-        status.setText(busy ? "Başlatılıyor…" : active ? "Yerel VPN açık" : "Yerel VPN kapalı");
-        status.setTextColor(active ? MINT : WHITE);
-        detail.setText(TunnelService.error != null ? TunnelService.error :
-            active ? "Seçtiğin uygulamaları yeniden açabilirsin." :
-            mask() == 0 ? "En az bir yüklü uygulama seç." : "Bağlanmak için Android’in VPN izni gerekir.");
-        action.setText(active ? "Durdur" : "Başlat");
-        action.setEnabled(!busy && (active || mask() != 0));
+        State state = TunnelService.state;
+        boolean idle = state == State.IDLE;
+        boolean stopping = state == State.STOPPING;
+        edit.setEnabled(idle);
+        edit.setAlpha(idle ? 1f : 0.4f);
+        methods.setEnabled(idle);
+        renderApps(idle);
+        status.setText(stopping ? "Durduruluyor…" : state == State.STARTING ? "Başlatılıyor…" :
+                idle ? "Yerel VPN kapalı" : "Yerel VPN açık");
+        status.setTextColor(state == State.RUNNING ? MINT : WHITE);
+        detail.setText(stopping ? "Bağlantılar kapatılıyor." :
+            TunnelService.error != null ? TunnelService.error :
+            !idle ? "Uygulamaları değiştirmek için önce VPN’i durdur." :
+            selected.isEmpty() ? "Başlatmak için en az bir uygulama seç." : "Bağlanmak için Android’in VPN izni gerekir.");
+        action.setText(idle ? "Başlat" : stopping ? "Durduruluyor…" : "Durdur");
+        action.setEnabled(!stopping && (!idle || !selected.isEmpty()));
         action.setAlpha(action.isEnabled() ? 1f : 0.45f);
-        action.setBackground(panel(active ? 0xff36222b : MINT));
-        action.setTextColor(active ? 0xffffacb9 : 0xff09241f);
+        action.setBackground(panel(idle ? MINT : 0xff36222b));
+        action.setTextColor(idle ? 0xff09241f : 0xffffacb9);
         action.setMinHeight(dp(56));
     }
 
     private void toggle() {
-        if (TunnelService.running) {
-            stopService(new Intent(this, TunnelService.class));
+        if (TunnelService.state == State.STOPPING) return;
+        if (TunnelService.state != State.IDLE) {
+            startService(new Intent(this, TunnelService.class).setAction(TunnelService.STOP));
             return;
         }
         if (Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked", false)) {
@@ -182,7 +241,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
-        if (code == 8) toggle();
+        if (code == 8 && TunnelService.state == State.IDLE) toggle();
     }
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
@@ -193,14 +252,20 @@ public final class MainActivity extends Activity {
     }
 
     private void connect() {
-        if (mask() == 0 || TunnelService.pending || TunnelService.running) return;
-        TunnelService.pending = true;
+        if (TunnelService.state != State.IDLE) return;
+        loadSelection();
+        if (selected.isEmpty()) {
+            refresh();
+            return;
+        }
+        TunnelService.state = State.STARTING;
         TunnelService.error = null;
         try {
             startForegroundService(new Intent(this, TunnelService.class)
-                .putExtra("mask", mask()).putExtra("method", methods.getSelectedItemPosition()));
+                .putExtra("packages", selected.toArray(new String[0]))
+                .putExtra("method", methods.getSelectedItemPosition()));
         } catch (IllegalStateException | SecurityException e) {
-            TunnelService.pending = false;
+            TunnelService.state = State.IDLE;
             TunnelService.error = "Android VPN hizmetini başlatamadı.";
         }
         refresh();

@@ -13,9 +13,9 @@
 
 ## Android
 
-[Android portu ve APK derleme rehberi](android/README.md) · Android 8.0+ · Deneysel
+[**Android APK indir**](https://github.com/emrullahxyz/EMYDPI/releases) · [Kullanım ve derleme](android/README.md) · Android 8.0+ · Deneysel
 
-Bu dalda Discord ve Roblox için root gerektirmeyen bir Android uygulaması bulunur. Android’in yerel VPN iznini kullanır. Aşağıdaki resmî masaüstü paketleri orijinal projeye aittir.
+Bu dalda Discord, Roblox ve seçtiğin diğer uygulamalar için root gerektirmeyen bir Android uygulaması bulunur. Android’in yerel VPN iznini kullanır. Aşağıdaki resmî masaüstü paketleri orijinal projeye aittir.
 
 ## İndir
 

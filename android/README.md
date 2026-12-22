@@ -1,21 +1,22 @@
-# EMYDPI Android 0.1.0
+# EMYDPI Android 0.2.0
 
 [EMYDPI](https://github.com/yigitislamoglu/EMYDPI) 2.4.0 tabanlı deneysel Android portu. Android 8.0 veya üzerini destekler. Root, özel sertifika ve uzak VPN sunucusu gerektirmez. Her ağda erişim garantisi yoktur.
 
 ## Kullanım
 
 1. Bu dalın kaynaklarından derlenmiş `EMYDPI-Android-debug.apk` dosyasını kur. Bu bir geliştirme paketidir. Başka bir imza ile derlenmiş eski bir kopya varsa doğrudan güncellenemez.
-2. Telefonda yüklü Discord veya Roblox’u seç. İkisini de seçebilirsin. **Otomatik** ile başla.
+2. **Uygulama seç** ekranında uygulama veya paket adına göre ara, istediğin uygulamaları işaretle ve **Kaydet** düğmesine dokun. Android’in uygulama menüsünde görünen uygulamalar ile yüklü Discord ve Roblox listelenir. İlk güncellemede Discord ve Roblox seçimlerin korunur. **Otomatik** ile başla.
 3. **Başlat** düğmesine dokun. Android 13 ve üzerinde bildirim izni isteğe bağlıdır. Sonraki VPN izni zorunludur. Bu işlem mevcut başka bir VPN bağlantısını kesebilir.
 4. **Yerel VPN açık** yazdığında seçtiğin uygulamaları tamamen kapatıp yeniden aç. Bu gösterge yerel tünelin durumunu bildirir. Sunucuya erişimi ayrıca dene.
-5. Durdurmak için uygulamadaki veya bildirimdeki **Durdur** düğmesini kullan. Seçimi değiştirmeden önce durdur. Uygulama kaldırılınca kalıcı bir DNS veya hosts ayarı kalmaz.
+5. Uygulamadan veya bildirimden **Durdur** düğmesine dokun. Bağlantı başlatılırken de iptal edebilirsin. **Yerel VPN kapalı** yazısı göründüğünde uygulama listesini düzenleyebilirsin.
+6. Bir uygulamayı VPN kapsamından kaldırmak için **Çıkar** düğmesine dokun veya **Uygulama seç** ekranında işaretini kaldırıp kaydet. Bu seçim uygulamayı telefondan silmez. Liste boşsa VPN başlatılmaz.
 
 ## Trafik ve gizlilik
 
-- Android `VpnService` ile yalnızca seçili `com.discord` ve `com.roblox.client` paketlerini yerel TUN arayüzüne alır. Tarayıcılar ve diğer uygulamalar kapsam dışındadır. EMYDPI kendi izin listesinde olmadığı için çıkış bağlantıları tekrar tünele girmez.
+- Android `VpnService` yalnızca seçili uygulamaları yerel TUN arayüzüne alır. EMYDPI kendisini seçime kapatır. Seçim cihazda saklanır. Uygulama listesi başka bir yere gönderilmez.
 - Seçilen uygulamaların IPv4 ve IPv6 TCP/UDP trafiğini gVisor netstack ile işler. Sunucular normal internet IP adresini görür. Trafik kaydı, uzak günlük veya analiz hizmeti yoktur.
 - VPN'in sanal DNS adresine gönderilen sorgular, diğer alan adları dahil, önce Cloudflare’a (1.1.1.1), başarısız olursa Google’a (8.8.8.8) HTTPS üzerinden iletilir. Bu sağlayıcılar sorguları görür. Şifresiz yedek yoktur. Android’in katı Özel DNS modu ve uygulamaların kendi çözümleyicileri bu yolu kullanmayabilir.
-- TCP 443 üzerinde yalnızca Linux sürümündeki seçili hizmet alan adlarını taşıyan ilk TLS ClientHello kaydı işlenir. Uygulamanın uçtan uca sertifika doğrulaması korunur. Başka alan adları ve UDP verileri değiştirilmeden iletilir.
+- Yalnızca Discord ve/veya Roblox seçiliyken TCP 443 üzerinde bu hizmetlerin alan adları işlenir. **Başka bir uygulama seçildiğinde** bağlantı yöntemi, Discord ve Roblox dahil tüm seçili uygulamalarda görünür sunucu adı (SNI) içeren ilk TLS ClientHello kaydına uygulanır. Uygulamaların sertifika doğrulaması korunur. Sunucu adı okunamayan bağlantılar ve DNS dışındaki UDP verileri değiştirilmeden iletilir.
 - Otomatik mod ilk TLS yanıtını alamazsa yeni bağlantıda sıradaki yöntemi dener. Yalnızca ilk ClientHello tekrar gönderilir. Yanıt veren yöntem alan adına göre bellekte tutulur ve VPN kapanınca unutulur.
 
 ## Sınırlar
@@ -40,6 +41,8 @@ Betik yerel bir test anahtarı oluşturur, APK’yı imzalar ve doğrular. Çık
 ## Test
 
 Go testleri alan adı sınırlarını, eksik TLS kayıtlarını, altı yöntemle gerçek yerel TLS oturumlarını, DoH yedeklemesini ve sanal TUN üzerinde çift yönlü TCP/UDP aktarımını denetler. Bunlar Discord veya Roblox’a bağlanmaz.
+
+Derlemeden sonra yalnızca test amaçlı, en az bir başka başlatılabilir uygulama içeren bir Android emülatöründe `tests/smoke.sh emulator-5554` çalıştırabilirsin. ADB ve emülatörün seri numarası gerekir. Test uygulama seçimini değiştirir, aramayı ve çıkarmayı denetler. Sistem hizmete bağlı kalırken **Durdur** düğmesini hem başlatma aşamasında hem çalışma sırasında sınar. Gerçek VPN izni istemeden yerel soket çifti kullanır.
 
 Cihazda kurulum için USB hata ayıklama açıksa `adb install -r build/EMYDPI-Android-debug.apk` kullanabilirsin. Önce hiçbir uygulama seçili değilken başlatma düğmesinin devre dışı olduğunu kontrol et. Ardından tek uygulama ve iki uygulamayla VPN iznini, durdurmayı ve izin iptalini dene. Discord’da mesaj, medya ve sesli görüşme ile Roblox’ta oturum açma ve oyuna giriş akışlarını ayrı ayrı denetle.
 

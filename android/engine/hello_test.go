@@ -22,6 +22,8 @@ func TestScope(t *testing.T) {
 		{"CDN.DiscordApp.COM.", discord, true}, {"gamejoin.roblox.com", roblox, true},
 		{"discord.gg", roblox, false}, {"ro.blox.com", 3, true}, {"badroblox.com", 3, false},
 		{"discord.com.example.org", 3, false}, {"", 3, false},
+		{"example.org", customApps, true}, {"example.org", 3, false},
+		{"example.org", discord | customApps, true}, {"", customApps, false}, {"", 7, false},
 	} {
 		if selected(tc.host, tc.mask) != tc.allowed {
 			t.Error(tc.host)
@@ -77,13 +79,11 @@ func TestRelayTLS(t *testing.T) {
 	defer server.Close()
 	roots := x509.NewCertPool()
 	roots.AddCert(server.Certificate())
-	zones[4] = []string{"example.com"}
-	defer delete(zones, 4)
 	for _, method := range append([]string{"auto"}, methods...) {
 		t.Run(method, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 			defer cancel()
-			p := proxy{ctx: ctx, services: 4, method: method}
+			p := proxy{ctx: ctx, services: customApps, method: method}
 			a, b := net.Pipe()
 			defer b.Close()
 			addr := server.Listener.Addr().String()

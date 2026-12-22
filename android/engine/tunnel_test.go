@@ -32,7 +32,11 @@ func TestTunnel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer vpn.close()
+	defer func() {
+		if vpn != nil {
+			vpn.close()
+		}
+	}()
 	ctx, cancel := context.WithTimeout(t.Context(), 8*time.Second)
 	s := stack.New(stack.Options{
 		NetworkProtocols:   []stack.NetworkProtocolFactory{ipv4.NewProtocol},
@@ -110,6 +114,19 @@ func TestTunnel(t *testing.T) {
 	defer datagrams.Close()
 	echo(t, datagrams, []byte("voice"))
 	echo(t, datagrams, []byte("game"))
+
+	// Stop while both the TCP stream and UDP endpoint are still open.
+	stopped := make(chan struct{})
+	go func(active *tunnel) {
+		active.close()
+		close(stopped)
+	}(vpn)
+	vpn = nil
+	select {
+	case <-stopped:
+	case <-time.After(3 * time.Second):
+		t.Fatal("stop blocked with active TCP and UDP connections")
+	}
 }
 
 func echo(t *testing.T, c net.Conn, data []byte) {

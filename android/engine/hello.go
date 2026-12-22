@@ -7,11 +7,12 @@ import (
 	"time"
 )
 
-// Same service boundaries as linux/emydpi.py. Only these names get a
-// different first flight. The app still performs all TLS verification.
+// Discord and Roblox retain the service boundaries from linux/emydpi.py
+// unless the user explicitly selects additional Android packages.
 const (
-	discord = 1
-	roblox  = 2
+	discord    = 1
+	roblox     = 2
+	customApps = 4
 )
 
 var zones = map[int][]string{
@@ -21,6 +22,12 @@ var zones = map[int][]string{
 
 func selected(host string, services int) bool {
 	host = strings.TrimSuffix(strings.ToLower(host), ".")
+	// The VPN routes only explicitly selected Android packages. Additional
+	// apps do not have a predefined domain list. Require a parsed SNI even
+	// in this mode so non-TLS and incomplete handshakes pass through intact.
+	if services&customApps != 0 {
+		return host != ""
+	}
 	for bit, domains := range zones {
 		if services&bit == 0 {
 			continue
