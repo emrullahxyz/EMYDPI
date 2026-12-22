@@ -11,6 +11,12 @@
 
 **EMYDPI**, Discord ve Roblox için yerel bir bağlantı aracıdır. Seçtiğin servislerin alan adlarını bilgisayarında çalışan bir proxy’ye yönlendirir. Kullanılabilir bağlantı yöntemleri internet sağlayıcısına ve ağ koşullarına göre değişir.
 
+## Android
+
+[Android portu ve APK derleme rehberi](android/README.md) · Android 8.0+ · Deneysel
+
+Bu dalda Discord ve Roblox için root gerektirmeyen bir Android uygulaması bulunur. Android’in yerel VPN iznini kullanır. Aşağıdaki resmî masaüstü paketleri orijinal projeye aittir.
+
 ## İndir
 
 | Platform | Resmî paket | Kurulum |
