@@ -42,7 +42,7 @@ Betik yerel bir test anahtarı oluşturur, APK’yı imzalar ve doğrular. Çık
 
 Go testleri alan adı sınırlarını, eksik TLS kayıtlarını, altı yöntemle gerçek yerel TLS oturumlarını, DoH yedeklemesini ve sanal TUN üzerinde çift yönlü TCP/UDP aktarımını denetler. Bunlar Discord veya Roblox’a bağlanmaz.
 
-Derlemeden sonra yalnızca test amaçlı, en az bir başka başlatılabilir uygulama içeren bir Android emülatöründe `tests/smoke.sh emulator-5554` çalıştırabilirsin. ADB ve emülatörün seri numarası gerekir. Test uygulama seçimini değiştirir, aramayı ve çıkarmayı denetler. Sistem hizmete bağlı kalırken **Durdur** düğmesini hem başlatma aşamasında hem çalışma sırasında sınar. Gerçek VPN izni istemeden yerel soket çifti kullanır.
+Derlemeden sonra yalnızca test amaçlı bir Android emülatöründe `tests/smoke.sh emulator-5554` çalıştırabilirsin. ADB ve emülatörün seri numarası gerekir. Test, internet erişimi olmayan bir örnek uygulama kurar ve uygulama seçimini değiştirir, aramayı ve çıkarmayı denetler. Sistem hizmete bağlı kalırken **Durdur** düğmesini hem başlatma aşamasında hem çalışma sırasında sınar. Gerçek VPN izni istemeden yerel soket çifti kullanır.
 
 Cihazda kurulum için USB hata ayıklama açıksa `adb install -r build/EMYDPI-Android-debug.apk` kullanabilirsin. Önce hiçbir uygulama seçili değilken başlatma düğmesinin devre dışı olduğunu kontrol et. Ardından tek uygulama ve iki uygulamayla VPN iznini, durdurmayı ve izin iptalini dene. Discord’da mesaj, medya ve sesli görüşme ile Roblox’ta oturum açma ve oyuna giriş akışlarını ayrı ayrı denetle.
 

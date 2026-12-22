@@ -88,8 +88,8 @@ public final class Smoke extends Instrumentation {
             ListView list = find(view, ListView.class, null);
             search.setText("io.github.emydpi");
             check(list.getCount() == 0, "VPN app visible");
-            search.setText("");
-            check(list.getCount() > 0, "no launcher apps");
+            search.setText("org.example.emyfixture");
+            check(list.getCount() == 1, "missing fixture");
             list.performItemClick(list.getAdapter().getView(0, null, list), 0, 0);
             search.setText("no.such.package");
             picker.getButton(AlertDialog.BUTTON_POSITIVE).performClick();

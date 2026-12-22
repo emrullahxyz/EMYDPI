@@ -16,8 +16,11 @@ javac --release 8 -encoding UTF-8 -cp "$platform:$classes" -d "$out/classes" tes
     --output "$out" "$out/classes/io/github/emydpi/"*.class
 (cd "$out" && zip -q base.apk classes.dex)
 "$bt/apksigner" sign --ks build/debug.jks --ks-pass pass:android --out "$out/test.apk" "$out/base.apk"
+"$bt/aapt2" link -I "$platform" --manifest tests/Fixture.xml -o "$out/fixture-base.apk"
+"$bt/apksigner" sign --ks build/debug.jks --ks-pass pass:android --out "$out/fixture.apk" "$out/fixture-base.apk"
 adb -s "$serial" shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 4; done'
 adb -s "$serial" install --no-incremental -r "$app"
+adb -s "$serial" install --no-incremental -r -t "$out/fixture.apk"
 adb -s "$serial" install --no-incremental -r -t "$out/test.apk"
 adb -s "$serial" shell am instrument -w io.github.emydpi.smoke/io.github.emydpi.Smoke | tee "$out/results.txt"
 grep -q 'INSTRUMENTATION_CODE: -1' "$out/results.txt"
