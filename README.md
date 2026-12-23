@@ -11,7 +11,20 @@
 
 **EMYDPI**, Discord ve Roblox için yerel bir bağlantı aracıdır. Seçtiğin servislerin alan adlarını bilgisayarında çalışan bir proxy’ye yönlendirir. Kullanılabilir bağlantı yöntemleri internet sağlayıcısına ve ağ koşullarına göre değişir.
 
-## İndir
+## Android 0.2.0 Beta
+
+[**APK indir**](https://raw.githubusercontent.com/emrullahxyz/EMYDPI/refs/tags/android-v0.2.0/apk/EMYDPI-0.2.0.apk) · [Sürüm notları](https://github.com/emrullahxyz/EMYDPI/releases/tag/android-v0.2.0) · [SHA-256](https://raw.githubusercontent.com/emrullahxyz/EMYDPI/refs/tags/android-v0.2.0/apk/SHA256SUMS.txt) · [Android rehberi](https://github.com/emrullahxyz/EMYDPI/blob/android/android/README.md)
+
+EMYDPI Android, Android 8.0 ve üzeri için root gerektirmeyen bir yerel VPN’dir. Yalnızca seçtiğin uygulamaların trafiğini işler. 0.1.0’ı bu fork’tan kurduysan APK’yı üstüne yükleyebilirsin. Discord ve Roblox seçimlerin korunur.
+
+1. VPN kapalıyken **Uygulama seç**’e dokun, uygulama veya paket adıyla ara ve seçimini kaydet.
+2. **Başlat**’a dokun ve Android’in VPN iznini onayla.
+3. Uygulamadan veya bildirimden **Durdur**’a dokun. 0.2.0’da bağlantıyı başlatma sırasında da iptal edebilirsin.
+4. VPN kapalıyken **Çıkar** düğmesiyle bir uygulamayı listeden kaldırabilirsin.
+
+Android 11 emülatöründe güncelleme kurulumu, uygulama seçimi ve yerel soketle durdurma testleri geçti. Gerçek VPN bağlantısında durdurma henüz telefonda doğrulanmadı.
+
+## Orijinal masaüstü sürümleri
 
 | Platform | Resmî paket | Kurulum |
 | --- | --- | --- |
@@ -23,7 +36,7 @@
 [Son sürüm ve SHA-256 dosyası](https://github.com/yigitislamoglu/EMYDPI/releases/latest) · [Değişiklik günlüğü](CHANGELOG.md) · [Nasıl çalışır?](NASIL-CALISIR.md) · [Sorun bildir](https://github.com/yigitislamoglu/EMYDPI/issues/new/choose)
 
 > [!WARNING]
-> Yalnızca bu deponun **Releases** sayfasındaki dosyaları indir. Yorumlarda veya özel mesajlarda gönderilen PowerShell komutlarını çalıştırma. Mac betasının Apple Developer ID imzası ve noter onayı yoktur. Gatekeeper açılışı engelleyebilir.
+> Masaüstü paketlerini orijinal projenin **Releases** sayfasından indir. Yorumlarda veya özel mesajlarda gönderilen PowerShell komutlarını çalıştırma. Mac betasının Apple Developer ID imzası ve noter onayı yoktur. Gatekeeper açılışı engelleyebilir.
 
 ## Windows
 
