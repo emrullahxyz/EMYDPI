@@ -1,11 +1,17 @@
-# EMYDPI Android 0.2.0
+# EMYDPI Android 0.2.0 Beta
 
 [EMYDPI](https://github.com/yigitislamoglu/EMYDPI) 2.4.0 tabanlı deneysel Android portu. Android 8.0 veya üzerini destekler. Root, özel sertifika ve uzak VPN sunucusu gerektirmez. Her ağda erişim garantisi yoktur.
 
+## İndir ve güncelle
+
+[**APK indir**](https://raw.githubusercontent.com/emrullahxyz/EMYDPI/refs/tags/android-v0.2.0/apk/EMYDPI-0.2.0.apk) · [Sürüm notları](https://github.com/emrullahxyz/EMYDPI/releases/tag/android-v0.2.0) · [SHA-256](https://raw.githubusercontent.com/emrullahxyz/EMYDPI/refs/tags/android-v0.2.0/apk/SHA256SUMS.txt)
+
+APK, ARM64, ARMv7 ve x86_64 cihazlarını destekler. Bu fork’taki 0.1.0 ile aynı test anahtarıyla imzalandı. Eski sürümü kaldırmadan güncelleyebilirsin. Discord ve Roblox seçimlerin korunur. Farklı bir anahtarla imzalanmış bir derleme yüklüyse Android üzerine kuruluma izin vermez.
+
 ## Kullanım
 
-1. Bu dalın kaynaklarından derlenmiş `EMYDPI-Android-debug.apk` dosyasını kur. Bu bir geliştirme paketidir. Başka bir imza ile derlenmiş eski bir kopya varsa doğrudan güncellenemez.
-2. **Uygulama seç** ekranında uygulama veya paket adına göre ara, istediğin uygulamaları işaretle ve **Kaydet** düğmesine dokun. Android’in uygulama menüsünde görünen uygulamalar ile yüklü Discord ve Roblox listelenir. İlk güncellemede Discord ve Roblox seçimlerin korunur. **Otomatik** ile başla.
+1. `EMYDPI-0.2.0.apk` dosyasını indir ve kur.
+2. **Uygulama seç** ekranında uygulama veya paket adına göre ara, istediğin uygulamaları işaretle ve **Kaydet** düğmesine dokun. Android’in uygulama menüsünde görünen uygulamalar ile yüklü Discord ve Roblox listelenir. **Otomatik** ile başla.
 3. **Başlat** düğmesine dokun. Android 13 ve üzerinde bildirim izni isteğe bağlıdır. Sonraki VPN izni zorunludur. Bu işlem mevcut başka bir VPN bağlantısını kesebilir.
 4. **Yerel VPN açık** yazdığında seçtiğin uygulamaları tamamen kapatıp yeniden aç. Bu gösterge yerel tünelin durumunu bildirir. Sunucuya erişimi ayrıca dene.
 5. Uygulamadan veya bildirimden **Durdur** düğmesine dokun. Bağlantı başlatılırken de iptal edebilirsin. **Yerel VPN kapalı** yazısı göründüğünde uygulama listesini düzenleyebilirsin.
@@ -39,6 +45,8 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.3.13750724"
 Betik yerel bir test anahtarı oluşturur, APK’yı imzalar ve doğrular. Çıktı `build/EMYDPI-Android-debug.apk` olur. Anahtarı dağıtma. Mağaza dağıtımı için ayrı ve güvenli bir imzalama süreci kullan. Varsayılan pakette arm64-v8a, armeabi-v7a ve x86_64 bulunur. Yalnızca ARM64 için `ABIS=arm64-v8a ./build.sh` çalıştırabilirsin.
 
 ## Test
+
+0.2.0, Android 11 emülatöründe 0.1.0 üzerine kuruldu. Arama, listeye ekleme, kaydetme ve çıkarma testleri geçti. **Durdur** düğmesi, hizmet bağlıyken hem başlatma hem çalışma durumunda yerel test soketini kapattı. Gerçek VPN bağlantısında durdurma henüz telefonda doğrulanmadı.
 
 Go testleri alan adı sınırlarını, eksik TLS kayıtlarını, altı yöntemle gerçek yerel TLS oturumlarını, DoH yedeklemesini ve sanal TUN üzerinde çift yönlü TCP/UDP aktarımını denetler. Bunlar Discord veya Roblox’a bağlanmaz.
 
